@@ -1,10 +1,10 @@
-#include "informes/stats.hpp"
+#include "chasqui/stats.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <numeric>
 
-namespace informes {
+namespace chasqui {
 
 Summary summarize(std::vector<double> v) {
     Summary s;
@@ -24,4 +24,4 @@ Summary summarize(std::vector<double> v) {
     return s;
 }
 
-} // namespace informes
+} // namespace chasqui

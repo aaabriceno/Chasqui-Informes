@@ -1,11 +1,11 @@
-#include "informes/csv.hpp"
+#include "chasqui/csv.hpp"
 
 #include <array>
 #include <charconv>
 #include <cmath>
 #include <stdexcept>
 
-namespace informes {
+namespace chasqui {
 
 std::string csv_escapar(std::string_view celda) {
     if (celda.find_first_of(",\"\r\n") == std::string_view::npos)
@@ -50,9 +50,9 @@ void CsvWriter::agregarAlFinal_Fila(const std::vector<std::string>& celdas) {
     texto_ += '\n';
 }
 
-} // namespace informes
+} // namespace chasqui
 
-namespace informes {
+namespace chasqui {
 
 TablaCsv leer_csv(std::string_view texto) {
     if (texto.substr(0, 3) == "\xEF\xBB\xBF") texto.remove_prefix(3);   // BOM de Excel
@@ -104,4 +104,4 @@ TablaCsv leer_csv(std::string_view texto) {
     return t;
 }
 
-} // namespace informes
+} // namespace chasqui

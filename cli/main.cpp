@@ -1,15 +1,15 @@
-#include "informes/barrido.hpp"
-#include "informes/compiler.hpp"
-#include "informes/csv.hpp"
-#include "informes/expr.hpp"
-#include "informes/hardware.hpp"
-#include "informes/informe.hpp"
-#include "informes/logos.hpp"
-#include "informes/output_parser.hpp"
-#include "informes/process.hpp"
-#include "informes/proyecto.hpp"
-#include "informes/stats.hpp"
-#include "informes/units.hpp"
+#include "chasqui/barrido.hpp"
+#include "chasqui/compiler.hpp"
+#include "chasqui/csv.hpp"
+#include "chasqui/expr.hpp"
+#include "chasqui/hardware.hpp"
+#include "chasqui/informe.hpp"
+#include "chasqui/logos.hpp"
+#include "chasqui/output_parser.hpp"
+#include "chasqui/process.hpp"
+#include "chasqui/proyecto.hpp"
+#include "chasqui/stats.hpp"
+#include "chasqui/units.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -29,32 +29,32 @@
 #include <string>
 #include <vector>
 
-using namespace informes;
+using namespace chasqui;
 
 namespace {
 
 void usage() {
     std::puts(
-        "informes - pruebas automáticas de rendimiento\n\n"
+        "chasqui - mide tu código y entrega tu informe\n\n"
         "Uso:\n"
-        "  informes hw\n"
+        "  chasqui hw\n"
         "      Muestra CPU, RAM, GPU y sistema operativo.\n"
-        "  informes eval \"expresión\" [variable=valor ...]\n"
-        "      Evalúa una métrica. Ej: informes eval \"2*n^3/t/1e9\" n=1024 t=0.8\n"
-        "  informes compilers\n"
+        "  chasqui eval \"expresión\" [variable=valor ...]\n"
+        "      Evalúa una métrica. Ej: chasqui eval \"2*n^3/t/1e9\" n=1024 t=0.8\n"
+        "  chasqui compilers\n"
         "      Lista los compiladores encontrados (gcc, g++, clang, cl, nvcc).\n"
-        "  informes compile archivo.{c,cpp,cu} [--out RUTA] [--cc COMPILADOR] [--flag F ...]\n"
+        "  chasqui compile archivo.{c,cpp,cu} [--out RUTA] [--cc COMPILADOR] [--flag F ...]\n"
         "      Compila un programa. Sin --flag se usan flags por defecto (-O2, C++17...).\n"
-        "  informes sweep proyecto.json [--out RUTA]\n"
+        "  chasqui sweep proyecto.json [--out RUTA]\n"
         "      Recorre todas las combinaciones de parámetros y variantes, calcula speedup,\n"
         "      eficiencia y métricas propias, y guarda un CSV por experimento.\n"
         "      --out es el CSV, o una carpeta si el proyecto tiene varios experimentos.\n"
         "      OJO: ejecuta los programas indicados en el proyecto; use solo proyectos de confianza.\n"
-        "  informes logos [búsqueda] | informes logos --descargar SIGLA\n"
+        "  chasqui logos [búsqueda] | chasqui logos --descargar SIGLA\n"
         "      Lista universidades del catálogo y descarga el logo de una.\n"
-        "  informes report informe.json [--out CARPETA] [--logo IMAGEN|uni:SIGLA] [--solo-tex]\n"
+        "  chasqui report informe.json [--out CARPETA] [--logo IMAGEN|uni:SIGLA] [--solo-tex]\n"
         "      Genera el informe en LaTeX (A4) y su PDF a partir de los CSV de sweep.\n"
-        "  informes run [opciones] -- programa [argumentos...]\n"
+        "  chasqui run [opciones] -- programa [argumentos...]\n"
         "      Ejecuta el programa varias veces y resume tiempos y métricas.\n\n"
         "Opciones de run:\n"
         "  --source ARCHIVO    compila ARCHIVO antes y ejecuta el binario resultante;\n"
@@ -243,7 +243,7 @@ int cmd_sweep(const std::vector<std::string>& args) {
 
 int cmd_logos(const std::vector<std::string>& args) {
     if (!args.empty() && args[0] == "--descargar") {
-        if (args.size() != 2) { std::fputs("uso: informes logos --descargar SIGLA\n", stderr); return 2; }
+        if (args.size() != 2) { std::fputs("uso: chasqui logos --descargar SIGLA\n", stderr); return 2; }
         try {
             const auto p = obtener_logo(args[1], carpeta_logos_por_defecto());
             std::printf("Logo disponible en %s\nÚselo con: --logo uni:%s\n", p.string().c_str(), args[1].c_str());

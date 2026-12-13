@@ -8,7 +8,7 @@ build-*/
 resultados/
 # Material de cursos: no se publica
 tipoInformes/
-informes_build/
+chasqui_build/
 informes_pdf/
 *.informe_gui.json
 __pycache__/

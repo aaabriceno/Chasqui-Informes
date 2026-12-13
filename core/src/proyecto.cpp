@@ -1,6 +1,6 @@
-#include "informes/proyecto.hpp"
+#include "chasqui/proyecto.hpp"
 
-#include "informes/expr.hpp"
+#include "chasqui/expr.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -14,7 +14,7 @@
 namespace fs = std::filesystem;
 using json = nlohmann::ordered_json;   // conserva el orden de las claves (importa para las columnas)
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -245,4 +245,4 @@ Proyecto cargar_proyecto(const fs::path& archivo) {
     return proyecto_desde_texto(buf.str(), base);
 }
 
-} // namespace informes
+} // namespace chasqui

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct Universidad {
     const char* sigla;
@@ -31,4 +31,4 @@ std::filesystem::path carpeta_logos_por_defecto();
 std::filesystem::path obtener_logo(std::string_view sigla, const std::filesystem::path& carpeta,
                                    bool* descargado = nullptr);
 
-} // namespace informes
+} // namespace chasqui

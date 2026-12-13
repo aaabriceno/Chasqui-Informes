@@ -1,10 +1,10 @@
-#include "informes/output_parser.hpp"
+#include "chasqui/output_parser.hpp"
 
 #include <cctype>
 #include <charconv>
 #include <cmath>
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 bool is_space(char c) { return c == ' ' || c == '\t'; }
@@ -46,4 +46,4 @@ std::map<std::string, double> parse_key_values(std::string_view output) {
     return result;
 }
 
-} // namespace informes
+} // namespace chasqui

@@ -3,7 +3,7 @@
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 /*
     Convierte un texto en una celda CSV válida (RFC 4180): si contiene coma,
@@ -35,9 +35,9 @@ private:
     std::string texto_;
 };
 
-} // namespace informes
+} // namespace chasqui
 
-namespace informes {
+namespace chasqui {
 
 // Lee un CSV (RFC 4180): primera fila = cabecera. Lanza std::invalid_argument si hay
 // comillas sin cerrar o filas con un número de columnas distinto al de la cabecera.
@@ -47,4 +47,4 @@ struct TablaCsv {
 };
 TablaCsv leer_csv(std::string_view texto);
 
-} // namespace informes
+} // namespace chasqui

@@ -1,10 +1,10 @@
-#include "informes/informe.hpp"
+#include "chasqui/informe.hpp"
 
-#include "informes/compiler.hpp"
-#include "informes/csv.hpp"
-#include "informes/latex.hpp"
-#include "informes/logos.hpp"
-#include "informes/process.hpp"
+#include "chasqui/compiler.hpp"
+#include "chasqui/csv.hpp"
+#include "chasqui/latex.hpp"
+#include "chasqui/logos.hpp"
+#include "chasqui/process.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -23,7 +23,7 @@
 namespace fs = std::filesystem;
 using json = nlohmann::ordered_json;
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -752,4 +752,4 @@ ResultadoPdf compilar_latex(const fs::path& tex) {
     return res;
 }
 
-} // namespace informes
+} // namespace chasqui

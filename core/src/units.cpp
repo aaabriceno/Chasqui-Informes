@@ -1,6 +1,6 @@
-#include "informes/units.hpp"
+#include "chasqui/units.hpp"
 
-namespace informes {
+namespace chasqui {
 
 std::optional<TimeUnit> parse_time_unit(std::string_view t) {
     if (t == "s") return TimeUnit::Seconds;
@@ -33,4 +33,4 @@ static double factor(TimeUnit u) {
 double seconds_to_unit(double s, TimeUnit u) { return s * factor(u); }
 double unit_to_seconds(double v, TimeUnit u) { return v / factor(u); }
 
-} // namespace informes
+} // namespace chasqui

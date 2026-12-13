@@ -26,14 +26,14 @@
 // Las rutas relativas se resuelven respecto a la carpeta del archivo de proyecto.
 // Cualquier clave desconocida es un error (así se detectan los typos).
 
-#include "informes/barrido.hpp"
+#include "chasqui/barrido.hpp"
 
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 constexpr std::size_t kMaxTamanoProyecto = 1u << 20;  // 1 MiB
 constexpr std::size_t kMaxExperimentos = 64;
@@ -54,4 +54,4 @@ Proyecto cargar_proyecto(const std::filesystem::path& archivo);
 std::filesystem::path ruta_resultado(const Proyecto& proyecto, const ConfigBarrido& experimento,
                                      const std::filesystem::path& carpeta_base);
 
-} // namespace informes
+} // namespace chasqui

@@ -1,6 +1,6 @@
-#include "informes/hardware.hpp"
+#include "chasqui/hardware.hpp"
 
-#include "informes/process.hpp"
+#include "chasqui/process.hpp"
 
 #include <charconv>
 #include <cstdlib>
@@ -22,7 +22,7 @@
 #include <windows.h>
 #endif
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -185,4 +185,4 @@ HardwareInfo detect_hardware() {
     return hw;
 }
 
-} // namespace informes
+} // namespace chasqui

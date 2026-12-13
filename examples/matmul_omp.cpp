@@ -1,6 +1,6 @@
 // Ejemplo: multiplicación de matrices con OpenMP.
 // Uso: matmul_omp [n] [hilos]
-// Imprime sus resultados como clave=valor para que `informes` los capture.
+// Imprime sus resultados como clave=valor para que `chasqui` los capture.
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>

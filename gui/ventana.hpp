@@ -3,7 +3,7 @@
 // El formulario produce el mismo JSON que usa la línea de órdenes, así que las validaciones
 // son las del núcleo.
 
-#include "informes/proyecto.hpp"
+#include "chasqui/proyecto.hpp"
 
 #include <QMainWindow>
 #include <QString>
@@ -44,7 +44,7 @@ private:
     QWidget* crearPestanaEquipo();
 
     std::string proyectoDelFormulario() const;      // JSON
-    informes::Proyecto proyectoActual(std::filesystem::path& carpeta) const;
+    chasqui::Proyecto proyectoActual(std::filesystem::path& carpeta) const;
     void elegirFuente();
     void guardarProyecto();
     void volverAlFormulario();
@@ -54,7 +54,7 @@ private:
     void filtrarUniversidades(const QString& texto);
     QString logoElegido() const;
     void verLogo();
-    std::string informeDelFormulario(const informes::Proyecto& p, const std::filesystem::path& carpeta,
+    std::string informeDelFormulario(const chasqui::Proyecto& p, const std::filesystem::path& carpeta,
                                      QStringList& avisos) const;
     void abrirInforme();
     void restaurarInforme(const std::filesystem::path& archivo);

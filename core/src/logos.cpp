@@ -1,7 +1,7 @@
-#include "informes/logos.hpp"
+#include "chasqui/logos.hpp"
 
-#include "informes/compiler.hpp"
-#include "informes/process.hpp"
+#include "chasqui/compiler.hpp"
+#include "chasqui/process.hpp"
 
 #include <cctype>
 #include <cstdlib>
@@ -11,7 +11,7 @@
 
 namespace fs = std::filesystem;
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -105,13 +105,13 @@ std::vector<const Universidad*> buscar_universidades(std::string_view texto) {
 
 fs::path carpeta_logos_por_defecto() {
 #ifdef _WIN32
-    if (const wchar_t* local = _wgetenv(L"LOCALAPPDATA")) return fs::path(local) / "informes" / "logos";
+    if (const wchar_t* local = _wgetenv(L"LOCALAPPDATA")) return fs::path(local) / "chasqui" / "logos";
 #else
-    if (const char* xdg = std::getenv("XDG_CACHE_HOME"); xdg && *xdg) return fs::path(xdg) / "informes" / "logos";
-    if (const char* home = std::getenv("HOME"); home && *home) return fs::path(home) / ".cache" / "informes" / "logos";
+    if (const char* xdg = std::getenv("XDG_CACHE_HOME"); xdg && *xdg) return fs::path(xdg) / "chasqui" / "logos";
+    if (const char* home = std::getenv("HOME"); home && *home) return fs::path(home) / ".cache" / "chasqui" / "logos";
 #endif
     std::error_code ec;
-    return fs::temp_directory_path(ec) / "informes-logos";
+    return fs::temp_directory_path(ec) / "chasqui-logos";
 }
 
 fs::path obtener_logo(std::string_view sigla, const fs::path& carpeta, bool* descargado) {
@@ -120,7 +120,7 @@ fs::path obtener_logo(std::string_view sigla, const fs::path& carpeta, bool* des
     for (const auto& u : catalogo_universidades())
         if (normalizar(u.sigla) == normalizar(sigla)) uni = &u;
     if (!uni)
-        throw std::invalid_argument("universidad desconocida: '" + std::string(sigla) + "' (vea: informes logos)");
+        throw std::invalid_argument("universidad desconocida: '" + std::string(sigla) + "' (vea: chasqui logos)");
 
     std::error_code ec;
     for (const char* ext : {".png", ".jpg"}) {
@@ -142,7 +142,7 @@ fs::path obtener_logo(std::string_view sigla, const fs::path& carpeta, bool* des
     opt.argv = {texto(*curl), "-q",           // -q primero: ignora el .curlrc del usuario
                 "--silent", "--show-error", "--fail", "--location", "--max-redirs", "3",
                 "--proto", "=https", "--proto-redir", "=https", "--max-time", "30",
-                "--max-filesize", "5242880", "--user-agent", "informes/0.1",
+                "--max-filesize", "5242880", "--user-agent", "chasqui/0.1",
                 "--output", texto(parcial), uni->url};
     opt.timeout = std::chrono::seconds(45);
     const RunResult r = run_process(opt);
@@ -161,4 +161,4 @@ fs::path obtener_logo(std::string_view sigla, const fs::path& carpeta, bool* des
     return destino;
 }
 
-} // namespace informes
+} // namespace chasqui

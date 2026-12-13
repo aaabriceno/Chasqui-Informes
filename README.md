@@ -1,4 +1,6 @@
-# informes
+# Chasqui
+
+*Mide tu código, entrega tu informe.* El nombre viene de los chasquis, los mensajeros incas que corrían por relevos.
 
 Herramienta para los informes de rendimiento de cursos de computación: compila tu programa,
 lo ejecuta con distintos tamaños, hilos o variantes, calcula speedup, eficiencia y métricas
@@ -9,7 +11,18 @@ Tiene interfaz gráfica (Qt) y línea de órdenes. No usa IA ni envía tus datos
 > Estado: en desarrollo. Probado en Windows 11 con MSYS2. **El código para Linux está escrito
 > pero todavía no se ha compilado ni probado**; CUDA (`.cu`) tampoco se ha probado en una GPU.
 
-## Requisitos
+## Instalar en Windows
+
+El instalador (`chasqui-<versión>-windows-x64.exe`) no pide permisos de administrador. No está
+firmado, así que Windows SmartScreen puede advertirlo: «Más información» → «Ejecutar de todas
+formas». Instala el programa, pero **no** el compilador ni LaTeX; para usarlo completo hacen
+falta además:
+
+- g++: instala [MSYS2](https://www.msys2.org), ejecuta `pacman -S mingw-w64-x86_64-gcc` y
+  añade `C:\msys64\mingw64\bin` a la variable de entorno PATH.
+- LaTeX: [MiKTeX](https://miktex.org/download) o TeX Live.
+
+## Requisitos para compilar
 
 - CMake 3.20 o superior y un compilador de C++20.
 - Qt 6 (solo para la interfaz gráfica; sin Qt se compila la línea de órdenes).
@@ -30,21 +43,24 @@ ctest --test-dir build
 bash tools/empaquetar_windows.sh      # carpeta build/dist, se abre con doble clic
 ```
 
+Para generar el instalador, con [Inno Setup 6](https://jrsoftware.org/isinfo.php) y después del
+paso anterior: `ISCC.exe tools\instalador.iss` (queda en `build/instalador`).
+
 Linux (sin probar): instala CMake, g++ y el paquete de desarrollo de Qt 6, y usa los mismos
 comandos de `cmake` sin `-G`.
 
 ## Uso
 
-Interfaz gráfica: `informes-gui` (o `informes-gui proyecto.json`).
+Interfaz gráfica: `chasqui-gui` (o `chasqui-gui proyecto.json`).
 
 Línea de órdenes:
 
 ```sh
-informes hw                                   # CPU, cachés, RAM, GPU
-informes sweep examples/localidad.json        # ejecuta y guarda los CSV
-informes report examples/informe_lab2.json    # genera el .tex y el PDF
-informes logos arequipa                       # busca universidades
-informes report mi_informe.json --logo uni:UNSA
+chasqui hw                                   # CPU, cachés, RAM, GPU
+chasqui sweep examples/localidad.json        # ejecuta y guarda los CSV
+chasqui report examples/informe_lab2.json    # genera el .tex y el PDF
+chasqui logos arequipa                       # busca universidades
+chasqui report mi_informe.json --logo uni:UNSA
 ```
 
 ### Proyecto (qué ejecutar)
@@ -67,7 +83,7 @@ hace, se mide el proceso completo. Cualquier otro `clave=valor` que imprima qued
 
 Para comparar formas de resolver un problema se usan `variantes` y `referencia`, y un archivo
 puede tener varios `experimentos`. La referencia completa está en
-[proyecto.hpp](core/include/informes/proyecto.hpp) y hay un ejemplo en
+[proyecto.hpp](core/include/chasqui/proyecto.hpp) y hay un ejemplo en
 [localidad.json](examples/localidad.json).
 
 ### Informe (qué escribir)
@@ -75,13 +91,13 @@ puede tener varios `experimentos`. La referencia completa está en
 Un informe es una portada y una lista de secciones hechas de bloques: texto, preguntas,
 código, hardware, tablas, gráficas, imágenes y salida capturada. Cada curso puede tener su
 plantilla, como [paralela.json](examples/plantillas/paralela.json). Los bloques disponibles
-están en [informe.hpp](core/include/informes/informe.hpp) y hay un ejemplo en
+están en [informe.hpp](core/include/chasqui/informe.hpp) y hay un ejemplo en
 [informe_lab2.json](examples/informe_lab2.json).
 
 ## Seguridad
 
 - **Un proyecto ejecuta programas.** Abre solo proyectos de confianza. La interfaz muestra
-  qué va a ejecutar y pide confirmación; `informes sweep` lo ejecuta directamente.
+  qué va a ejecutar y pide confirmación; `chasqui sweep` lo ejecuta directamente.
 - No necesita administrador ni root, y los programas se lanzan sin shell y con tiempo límite.
 - El texto se escapa, LaTeX se compila con `-no-shell-escape` y los archivos que cita un
   informe deben estar en su carpeta (salvo el logo).

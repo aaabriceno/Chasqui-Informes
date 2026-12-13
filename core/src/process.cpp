@@ -1,4 +1,4 @@
-#include "informes/process.hpp"
+#include "chasqui/process.hpp"
 
 #include <thread>
 
@@ -18,7 +18,7 @@
 #include <unistd.h>
 #endif
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -256,4 +256,4 @@ RunResult run_process(const RunOptions& opt) {
 
 #endif
 
-} // namespace informes
+} // namespace chasqui

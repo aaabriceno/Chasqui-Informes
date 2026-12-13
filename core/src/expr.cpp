@@ -1,4 +1,4 @@
-#include "informes/expr.hpp"
+#include "chasqui/expr.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -8,7 +8,7 @@
 #include <set>
 #include <stdexcept>
 
-namespace informes {
+namespace chasqui {
 namespace detail {
 
 struct Node {
@@ -260,4 +260,4 @@ std::vector<std::string> Expression::variables() const {
     return {names.begin(), names.end()};
 }
 
-} // namespace informes
+} // namespace chasqui

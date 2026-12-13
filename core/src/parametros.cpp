@@ -1,13 +1,13 @@
-#include "informes/parametros.hpp"
+#include "chasqui/parametros.hpp"
 
-#include "informes/csv.hpp"
+#include "chasqui/csv.hpp"
 
 #include <cctype>
 #include <cmath>
 #include <set>
 #include <stdexcept>
 
-namespace informes {
+namespace chasqui {
 
 bool nombre_valido(std::string_view nombre) {
     if (nombre.empty() || nombre.size() > 64) return false;
@@ -82,4 +82,4 @@ std::string sustituir_plantilla(std::string_view plantilla, const Punto& punto) 
     return salida;
 }
 
-} // namespace informes
+} // namespace chasqui

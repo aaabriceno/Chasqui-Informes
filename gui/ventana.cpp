@@ -1,10 +1,10 @@
 #include "ventana.hpp"
 
-#include "informes/csv.hpp"
-#include "informes/expr.hpp"
-#include "informes/hardware.hpp"
-#include "informes/informe.hpp"
-#include "informes/logos.hpp"
+#include "chasqui/csv.hpp"
+#include "chasqui/expr.hpp"
+#include "chasqui/hardware.hpp"
+#include "chasqui/informe.hpp"
+#include "chasqui/logos.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -42,7 +42,7 @@
 
 namespace fs = std::filesystem;
 using json = nlohmann::ordered_json;
-using namespace informes;
+using namespace chasqui;
 
 namespace {
 
@@ -153,7 +153,7 @@ json leerPreguntas(const QString& texto) {
 } // namespace
 
 Ventana::Ventana() {
-    setWindowTitle("Informes de rendimiento");
+    setWindowTitle("Chasqui - informes de rendimiento");
     auto* pestanas = new QTabWidget;
     pestanas->setObjectName("pestanas");
     pestanas->addTab(crearPestanaExperimento(), "1. Experimento");

@@ -1,8 +1,8 @@
 // Prueba de la interfaz: rellena el formulario como lo haría una persona, ejecuta un barrido
-// y genera el informe. Con INFORMES_CAPTURAS=<carpeta> guarda imágenes de cada pestaña.
+// y genera el informe. Con CHASQUI_CAPTURAS=<carpeta> guarda imágenes de cada pestaña.
 #include "ventana.hpp"
 
-#include "informes/compiler.hpp"
+#include "chasqui/compiler.hpp"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -61,7 +61,7 @@ static void fila(QTableWidget* t, const QString& a, const QString& b) {
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
-    const QString capturas = qEnvironmentVariable("INFORMES_CAPTURAS");
+    const QString capturas = qEnvironmentVariable("CHASQUI_CAPTURAS");
 
     // Acepta los diálogos y anota qué decían.
     QStringList dialogos;
@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     hijo<QPushButton>(v, "ejecutar")->click();
     CHECK(dialogos.size() == 1 && dialogos.last().contains("elija el programa") && !v.ocupado());
 
-    if (informes::find_in_path("g++")) {
+    if (chasqui::find_in_path("g++")) {
         QTemporaryDir dir;
         const QString fuente = dir.filePath("suma.cpp");
         {

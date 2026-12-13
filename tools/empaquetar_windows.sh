@@ -6,8 +6,8 @@ set -euo pipefail
 dist=build/dist
 rm -rf "$dist"
 mkdir -p "$dist"
-cp build/informes-gui.exe build/informes.exe "$dist/"
-windeployqt6 --no-translations "$dist/informes-gui.exe" > /dev/null
+cp build/chasqui-gui.exe build/chasqui.exe "$dist/"
+windeployqt6 --no-translations "$dist/chasqui-gui.exe" > /dev/null
 
 # windeployqt no copia las DLL de terceros de MSYS2: se añaden hasta que no falte ninguna.
 while true; do
@@ -22,4 +22,27 @@ while true; do
     [ "$nuevas" -eq 0 ] && break
 done
 
-echo "Listo: $dist/informes-gui.exe ($(du -sh "$dist" | cut -f1))"
+echo "Listo: $dist/chasqui-gui.exe ($(du -sh "$dist" | cut -f1))"
+
+# Las librerías que se redistribuyen exigen incluir sus licencias (Qt es LGPL).
+mkdir -p "$dist/licencias"
+cp LICENSE "$dist/licencias/chasqui-LICENSE.txt"
+paquetes=$(find "$dist" -name '*.dll' -printf '%f\n' | while read -r dll; do
+    for origen in "/mingw64/bin/$dll" "/mingw64/share/qt6/plugins/"*/"$dll"; do
+        if [ -e "$origen" ]; then pacman -Qoq "$origen"; break; fi
+    done
+done | sort -u)
+{
+    echo "Librerías incluidas, obtenidas de MSYS2 (https://packages.msys2.org)."
+    echo "Son archivos DLL separados: puede sustituirlos por versiones propias."
+    echo "El código fuente de cada una está en la página de su paquete."
+    echo
+    for p in $paquetes; do
+        corto=${p#mingw-w64-x86_64-}
+        echo "$(pacman -Q "$p")  -  $(pacman -Qi "$p" | sed -n 's/^Licen[^:]*: *//p')"
+        if [ -d "/mingw64/share/licenses/$corto" ]; then
+            cp -r "/mingw64/share/licenses/$corto" "$dist/licencias/$corto"
+        fi
+    done
+} > "$dist/licencias/AVISOS.txt"
+echo "Licencias de $(echo "$paquetes" | wc -l) paquetes en $dist/licencias"

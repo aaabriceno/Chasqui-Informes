@@ -1,18 +1,18 @@
 // Pruebas sin dependencias externas. Devuelve 0 si todo pasa.
-#include "informes/barrido.hpp"
-#include "informes/compiler.hpp"
-#include "informes/expr.hpp"
-#include "informes/hardware.hpp"
-#include "informes/informe.hpp"
-#include "informes/logos.hpp"
-#include "informes/latex.hpp"
-#include "informes/output_parser.hpp"
-#include "informes/parametros.hpp"
-#include "informes/process.hpp"
-#include "informes/proyecto.hpp"
-#include "informes/stats.hpp"
-#include "informes/units.hpp"
-#include "informes/csv.hpp"
+#include "chasqui/barrido.hpp"
+#include "chasqui/compiler.hpp"
+#include "chasqui/expr.hpp"
+#include "chasqui/hardware.hpp"
+#include "chasqui/informe.hpp"
+#include "chasqui/logos.hpp"
+#include "chasqui/latex.hpp"
+#include "chasqui/output_parser.hpp"
+#include "chasqui/parametros.hpp"
+#include "chasqui/process.hpp"
+#include "chasqui/proyecto.hpp"
+#include "chasqui/stats.hpp"
+#include "chasqui/units.hpp"
+#include "chasqui/csv.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -35,7 +35,7 @@ static bool near(double a, double b) { return std::fabs(a - b) < 1e-9 * (1 + std
 template <class F>
 static bool throws(F f) { try { f(); } catch (...) { return true; } return false; }
 
-using namespace informes;
+using namespace chasqui;
 
 static void test_expr() {
     auto ev = [](const char* s, std::map<std::string, double> v = {}) { return Expression::parse(s).evaluate(v); };
@@ -146,7 +146,7 @@ static void test_compiler() {
     CHECK(!find_in_path("programa_que_no_existe_xyz").has_value());
     CHECK(default_flags("g++", Language::Cpp).size() == 2);
 
-    fs::path dir = fs::temp_directory_path() / "informes_test_compiler";
+    fs::path dir = fs::temp_directory_path() / "chasqui_test_compiler";
     fs::remove_all(dir);
     fs::create_directories(dir);
 
@@ -453,7 +453,7 @@ static void test_informe() {
     CHECK(texto_latex("Sₚ ≤ 2π & más_1") == "S$_p$ $\\leq$ 2$\\pi$ \\& más\\_1");
     CHECK(!fecha_de_hoy().empty());
 
-    const fs::path dir = fs::temp_directory_path() / "informes_test_informe";
+    const fs::path dir = fs::temp_directory_path() / "chasqui_test_informe";
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir / "curso");
@@ -506,7 +506,7 @@ static void test_logos_y_caches() {
     CHECK(buscar_universidades("catolica").size() >= 2);          // sin tildes
     CHECK(buscar_universidades("unsa").size() >= 1 && buscar_universidades("zzz").empty());
 
-    const fs::path dir = fs::temp_directory_path() / "informes_test_logos";
+    const fs::path dir = fs::temp_directory_path() / "chasqui_test_logos";
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir);

@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct Summary {
     std::size_t n = 0;
@@ -12,4 +12,4 @@ struct Summary {
 // stddev es la desviación muestral (n-1); con una sola muestra vale 0.
 Summary summarize(std::vector<double> values);
 
-} // namespace informes
+} // namespace chasqui

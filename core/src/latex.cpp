@@ -1,6 +1,6 @@
-#include "informes/latex.hpp"
+#include "chasqui/latex.hpp"
 
-namespace informes {
+namespace chasqui {
 
 std::string latex_escape(std::string_view text) {
     std::string out;
@@ -25,4 +25,4 @@ std::string latex_escape(std::string_view text) {
     return out;
 }
 
-} // namespace informes
+} // namespace chasqui

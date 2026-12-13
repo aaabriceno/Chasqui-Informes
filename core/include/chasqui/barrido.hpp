@@ -5,9 +5,9 @@
 // repeticiones de un punto, se usa ese valor (mide solo el cómputo). Si no, se usa el tiempo
 // de pared del proceso (incluye el arranque). Cada fila indica cuál se usó.
 
-#include "informes/parametros.hpp"
-#include "informes/stats.hpp"
-#include "informes/units.hpp"
+#include "chasqui/parametros.hpp"
+#include "chasqui/stats.hpp"
+#include "chasqui/units.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -20,7 +20,7 @@
 #include <utility>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 // Una variante es otra forma de resolver el mismo problema: secuencial / OpenMP, filas /
 // columnas, CPU / GPU. Lo que se deja vacío se hereda del experimento.
@@ -130,4 +130,4 @@ ResultadoBarrido ejecutar_barrido(const ConfigBarrido& config, const Progreso& p
 // métricas propias y error. Las celdas no calculables quedan vacías.
 std::string barrido_a_csv(const ConfigBarrido& config, const ResultadoBarrido& resultado);
 
-} // namespace informes
+} // namespace chasqui

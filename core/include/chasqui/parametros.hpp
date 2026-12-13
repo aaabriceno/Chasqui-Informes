@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct Parametro {
     std::string nombre;           // identificador: [A-Za-z_][A-Za-z0-9_]*
@@ -34,4 +34,4 @@ std::vector<Punto> expandir(const std::vector<Parametro>& parametros, std::size_
 // Lanza std::invalid_argument si el nombre no existe, falta cerrar una llave o sobra una.
 std::string sustituir_plantilla(std::string_view plantilla, const Punto& punto);
 
-} // namespace informes
+} // namespace chasqui

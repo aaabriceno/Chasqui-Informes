@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct Cache {
     int nivel = 0;              // 1, 2, 3...
@@ -28,4 +28,4 @@ struct HardwareInfo {
 // Solo lecturas pasivas (registro, /proc, nvidia-smi): no requiere privilegios.
 HardwareInfo detect_hardware();
 
-} // namespace informes
+} // namespace chasqui

@@ -1,10 +1,10 @@
-#include "informes/barrido.hpp"
+#include "chasqui/barrido.hpp"
 
-#include "informes/compiler.hpp"
-#include "informes/csv.hpp"
-#include "informes/expr.hpp"
-#include "informes/output_parser.hpp"
-#include "informes/process.hpp"
+#include "chasqui/compiler.hpp"
+#include "chasqui/csv.hpp"
+#include "chasqui/expr.hpp"
+#include "chasqui/output_parser.hpp"
+#include "chasqui/process.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -14,7 +14,7 @@
 
 namespace fs = std::filesystem;
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -320,7 +320,7 @@ ResultadoBarrido ejecutar_barrido(const ConfigBarrido& c, const Progreso& progre
         co.compiler = e.compilador;
         co.flags = e.flags;
         if (!nombre.empty()) {   // cada variante tiene su binario: pueden compartir fuente con otros flags
-            co.output = e.fuente.parent_path() / "informes_build" / e.fuente.stem();
+            co.output = e.fuente.parent_path() / "chasqui_build" / e.fuente.stem();
             co.output += "_" + nombre;
         }
         CompileResult cr = compile(co);
@@ -388,4 +388,4 @@ std::string barrido_a_csv(const ConfigBarrido& c, const ResultadoBarrido& r) {
     return csv.str();
 }
 
-} // namespace informes
+} // namespace chasqui

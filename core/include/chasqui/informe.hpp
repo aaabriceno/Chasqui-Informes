@@ -30,15 +30,15 @@
 // Seguridad: todo texto se escapa; los archivos deben estar dentro de la carpeta del informe
 // (salvo el logo, que el usuario elige) y se copian con nombres propios a la carpeta de salida.
 
-#include "informes/barrido.hpp"
-#include "informes/hardware.hpp"
+#include "chasqui/barrido.hpp"
+#include "chasqui/hardware.hpp"
 
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct OpcionesInforme {
     std::filesystem::path logo;   // vacío = el de "portada.logo" (si hay). "uni:SIGLA" = catálogo
@@ -78,4 +78,4 @@ std::string texto_latex(std::string_view texto);
 // Fecha de hoy, p. ej. "12 de diciembre de 2026".
 std::string fecha_de_hoy();
 
-} // namespace informes
+} // namespace chasqui

@@ -1,6 +1,6 @@
-#include "informes/compiler.hpp"
+#include "chasqui/compiler.hpp"
 
-#include "informes/process.hpp"
+#include "chasqui/process.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -9,7 +9,7 @@
 
 namespace fs = std::filesystem;
 
-namespace informes {
+namespace chasqui {
 
 namespace {
 
@@ -159,7 +159,7 @@ CompileResult compile(const CompileOptions& opt) {
 
     // Salida.
     fs::path out = opt.output;
-    if (out.empty()) out = opt.source.parent_path() / "informes_build" / opt.source.stem();
+    if (out.empty()) out = opt.source.parent_path() / "chasqui_build" / opt.source.stem();
 #ifdef _WIN32
     if (lower(utf8(out.extension())) != ".exe") out += ".exe";
 #endif
@@ -198,4 +198,4 @@ CompileResult compile(const CompileOptions& opt) {
     return res;
 }
 
-} // namespace informes
+} // namespace chasqui

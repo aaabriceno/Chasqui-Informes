@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 namespace detail { struct Node; }
 
@@ -33,4 +33,4 @@ private:
     std::shared_ptr<const detail::Node> root_;
 };
 
-} // namespace informes
+} // namespace chasqui

@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 struct RunOptions {
     std::vector<std::string> argv;           // argv[0] = programa
@@ -32,4 +32,4 @@ struct RunResult {
 
 RunResult run_process(const RunOptions& options);
 
-} // namespace informes
+} // namespace chasqui

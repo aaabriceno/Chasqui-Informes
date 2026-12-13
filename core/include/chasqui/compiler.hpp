@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace informes {
+namespace chasqui {
 
 enum class Language { C, Cpp, Cuda, Unknown };
 
@@ -34,7 +34,7 @@ std::vector<std::string> default_flags(const std::string& compiler_name, Languag
 
 struct CompileOptions {
     std::filesystem::path source;
-    std::filesystem::path output;      // vacío: <carpeta del fuente>/informes_build/<nombre>
+    std::filesystem::path output;      // vacío: <carpeta del fuente>/chasqui_build/<nombre>
     std::string compiler;              // vacío: el primero disponible para el lenguaje
     std::vector<std::string> flags;    // vacío: default_flags(); si no, reemplazan a los de por defecto
     std::chrono::seconds timeout{300};
@@ -52,4 +52,4 @@ struct CompileResult {
 
 CompileResult compile(const CompileOptions& options);
 
-} // namespace informes
+} // namespace chasqui
