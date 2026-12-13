@@ -51,7 +51,8 @@ comandos de `cmake` sin `-G`.
 
 ## Uso
 
-Interfaz gráfica: `chasqui-gui` (o `chasqui-gui proyecto.json`).
+Interfaz gráfica: `chasqui-gui` (o `chasqui-gui proyecto.json`). Guía en cuatro pasos: programa,
+pruebas, resultados e informe; «Probar con un ejemplo» recorre todos con un programa ya hecho.
 
 Línea de órdenes:
 

@@ -3,7 +3,7 @@
 ; Después:  ISCC.exe tools\instalador.iss   ->  build\instalador\chasqui-<versión>-windows-x64.exe
 
 #ifndef Version
-  #define Version "0.1.0"
+  #define Version "0.1.1"
 #endif
 
 [Setup]

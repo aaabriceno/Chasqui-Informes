@@ -1,5 +1,6 @@
 #pragma once
-// Ventana principal. Sin Q_OBJECT (no necesita moc): las señales se conectan con lambdas.
+// Ventana principal: un asistente de cuatro pasos (programa, pruebas, resultados, informe).
+// Sin Q_OBJECT (no necesita moc): las señales se conectan con lambdas.
 // El formulario produce el mismo JSON que usa la línea de órdenes, así que las validaciones
 // son las del núcleo.
 
@@ -23,28 +24,38 @@ class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
 class QSpinBox;
+class QStackedWidget;
 class QTableWidget;
 class QTabWidget;
 
 class Ventana : public QMainWindow {
 public:
+    enum Paso { PasoPrograma, PasoPruebas, PasoResultados, PasoInforme, PaginaEquipo };
+
     Ventana();
     ~Ventana() override;
 
     bool ocupado() const { return ocupado_; }
     // Carga un proyecto .json: se ejecuta tal cual (admite variantes y varios experimentos).
     bool abrirProyecto(const QString& archivo);
+    // Copia el programa de ejemplo a `carpeta` (sin pisar uno modificado) y rellena el formulario.
+    bool cargarEjemplo(const QString& carpeta);
+    void irAPaso(int paso);
 
 protected:
     void closeEvent(QCloseEvent* evento) override;
 
 private:
-    QWidget* crearPestanaExperimento();
-    QWidget* crearPestanaInforme();
-    QWidget* crearPestanaEquipo();
+    QWidget* crearPasoPrograma();
+    QWidget* crearPasoPruebas();
+    QWidget* crearPasoResultados();
+    QWidget* crearPasoInforme();
+    QWidget* crearPaginaEquipo();
 
     std::string proyectoDelFormulario() const;      // JSON
     chasqui::Proyecto proyectoActual(std::filesystem::path& carpeta) const;
+    void actualizarEscala();
+    void actualizarPlan();                          // vista previa de lo que se va a ejecutar
     void elegirFuente();
     void guardarProyecto();
     void volverAlFormulario();
@@ -54,19 +65,28 @@ private:
     void filtrarUniversidades(const QString& texto);
     QString logoElegido() const;
     void verLogo();
+    void mostrarImagenLogo(const std::filesystem::path& imagen);
     std::string informeDelFormulario(const chasqui::Proyecto& p, const std::filesystem::path& carpeta,
                                      QStringList& avisos) const;
     void abrirInforme();
     void restaurarInforme(const std::filesystem::path& archivo);
     void generarInforme();
+    void elegirCarpetaInforme();
 
     void enSegundoPlano(std::function<void()> trabajo, std::function<void()> alTerminar);
     void registrar(const QString& linea);
     void error(const QString& mensaje);
 
-    // Experimento
+    // Navegación
+    QListWidget* pasos_ = nullptr;
+    QStackedWidget* paginas_ = nullptr;
+    QPushButton* atras_ = nullptr;
+    QPushButton* siguiente_ = nullptr;
+
+    // Programa y pruebas
     QWidget* formulario_ = nullptr;
     QLabel* origen_ = nullptr;
+    QLabel* avisoProyecto_ = nullptr;
     QPushButton* volver_ = nullptr;
     QLineEdit* fuente_ = nullptr;
     QLineEdit* args_ = nullptr;
@@ -79,8 +99,15 @@ private:
     QComboBox* unidad_ = nullptr;
     QComboBox* escala_ = nullptr;
     QLineEdit* base_ = nullptr;
+    QLabel* plan_ = nullptr;
+    bool escalaElegida_ = false;   // true: la persona eligió; no se cambia sola
+
+    // Resultados
+    QLabel* planEjecutar_ = nullptr;
+    QLabel* estadoEjecucion_ = nullptr;
     QPushButton* ejecutar_ = nullptr;
     QPushButton* cancelar_ = nullptr;
+    QPushButton* abrirResultados_ = nullptr;
     QProgressBar* progreso_ = nullptr;
     QPlainTextEdit* registro_ = nullptr;
     QTabWidget* resultados_ = nullptr;
@@ -101,6 +128,9 @@ private:
     QPlainTextEdit* preguntas_ = nullptr;
     QPlainTextEdit* conclusiones_ = nullptr;
     QLineEdit* informeExterno_ = nullptr;
+    QLineEdit* carpetaInforme_ = nullptr;
+    QLineEdit* nombreInforme_ = nullptr;
+    QPushButton* abrirCarpetaInforme_ = nullptr;
     QCheckBox* compilarPdf_ = nullptr;
     QPushButton* generar_ = nullptr;
     QPushButton* abrirPdf_ = nullptr;
@@ -108,6 +138,7 @@ private:
 
     std::filesystem::path proyectoAbierto_;   // vacío = se usa el formulario
     std::filesystem::path pdf_;
+    std::filesystem::path carpetaResultados_;
 
     std::thread hilo_;
     std::atomic<bool> cancelado_{false};

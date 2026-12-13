@@ -25,7 +25,10 @@ std::string csv_escapar(std::string_view celda) {
 std::string csv_numero(double valor) {
     if (!std::isfinite(valor)) return "";
     std::array<char, 32> buf;
-    auto [fin, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), valor);
+    char* const tope = buf.data() + buf.size();
+    const bool entero = valor == std::floor(valor) && std::fabs(valor) < 1e15;
+    auto [fin, ec] = entero ? std::to_chars(buf.data(), tope, valor, std::chars_format::fixed)
+                            : std::to_chars(buf.data(), tope, valor);
     if (ec != std::errc()) return "";
     return std::string(buf.data(), fin);
 }

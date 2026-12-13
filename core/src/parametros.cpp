@@ -1,8 +1,9 @@
 #include "chasqui/parametros.hpp"
 
-#include "chasqui/csv.hpp"
 
+#include <array>
 #include <cctype>
+#include <charconv>
 #include <cmath>
 #include <set>
 #include <stdexcept>
@@ -56,6 +57,19 @@ std::vector<Punto> expandir(const std::vector<Parametro>& parametros, std::size_
     return puntos;
 }
 
+namespace {
+
+// Los programas suelen leer con atoi/atoll, que de "1e+06" solo toman el 1. Por eso los
+// argumentos se escriben siempre en notación normal: "1000000", "0.0000001".
+std::string numero_para_argumento(double v) {
+    std::array<char, 400> buf;   // 1e308 en notación normal ocupa 309 caracteres
+    const auto [fin, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), v, std::chars_format::fixed);
+    if (ec != std::errc()) throw std::invalid_argument("valor de parámetro no representable");
+    return std::string(buf.data(), fin);
+}
+
+} // namespace
+
 std::string sustituir_plantilla(std::string_view plantilla, const Punto& punto) {
     std::string salida;
     salida.reserve(plantilla.size());
@@ -70,7 +84,7 @@ std::string sustituir_plantilla(std::string_view plantilla, const Punto& punto) 
             auto it = punto.find(nombre);
             if (it == punto.end())
                 throw std::invalid_argument("la plantilla usa '{" + nombre + "}' pero no existe ese parámetro");
-            salida += csv_numero(it->second);
+            salida += numero_para_argumento(it->second);
             i = cierre;
         } else if (c == '}') {
             if (i + 1 < plantilla.size() && plantilla[i + 1] == '}') { salida += '}'; ++i; continue; }

@@ -531,6 +531,19 @@ static void test_logos_y_caches() {
     CHECK(hw.physical_cores >= 1 && hw.physical_cores <= hw.logical_cores && !hw.caches.empty());
 }
 
+// Un número grande debe llegar entero al programa: atoi("1e+06") vale 1.
+static void test_numeros_grandes() {
+    auto arg = [](double v) { return sustituir_plantilla("{n}", Punto{{"n", v}}); };
+    CHECK(arg(100000) == "100000");
+    CHECK(arg(1000000) == "1000000");
+    CHECK(arg(1e8) == "100000000");
+    CHECK(arg(-200000) == "-200000");
+    CHECK(arg(0.5) == "0.5");
+    CHECK(arg(1e-7) == "0.0000001");
+    CHECK(arg(1e20) == "100000000000000000000");
+    CHECK(csv_numero(1000000) == "1000000" && csv_numero(2.5) == "2.5");
+}
+
 int main(int argc, char** argv) {
     // Modos auxiliares: el test se invoca a sí mismo como "programa hijo".
     if (argc > 1 && std::strcmp(argv[1], "--child") == 0) {
@@ -563,6 +576,7 @@ int main(int argc, char** argv) {
     test_compiler();
     test_csv();
     test_parametros();
+    test_numeros_grandes();
     test_barrido(argv[0]);
     test_variantes(argv[0]);
     test_proyecto();
