@@ -1,0 +1,20 @@
+{
+  "nombre": "matmul_omp",
+  "fuente": "matmul_omp.cpp",
+  "compilador": "g++",
+  "flags": ["-O2", "-std=c++17", "-fopenmp"],
+  "args": ["{n}", "{hilos}"],
+  "parametros": {
+    "n": [512, 1024],
+    "hilos": [1, 2, 4, 8]
+  },
+  "repeticiones": 3,
+  "calentamiento": 1,
+  "timeout_s": 120,
+  "clave_tiempo": "tiempo_s",
+  "unidad": "ms",
+  "escala": { "parametro": "hilos", "base": 1 },
+  "metricas": {
+    "gflops": "2*n^3/t/1e9"
+  }
+}

@@ -1,0 +1,14 @@
+build/
+build-*/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+resultados/
+# Material de cursos: no se publica
+tipoInformes/
+informes_build/
+informes_pdf/
+*.informe_gui.json
+__pycache__/

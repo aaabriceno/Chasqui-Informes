@@ -1,0 +1,14 @@
+{
+  "portada": {
+    "curso": "Computación Paralela y Distribuida"
+  },
+  "secciones": [
+    { "id": "introduccion", "titulo": "Introducción" },
+    { "id": "entorno", "titulo": "Entorno de ejecución", "bloques": [ { "tipo": "hardware" } ] },
+    { "id": "desarrollo", "titulo": "Desarrollo" },
+    { "id": "codigo", "titulo": "Código fuente" },
+    { "id": "resultados", "titulo": "Resultados" },
+    { "id": "preguntas", "titulo": "Preguntas de análisis" },
+    { "id": "conclusiones", "titulo": "Conclusiones" }
+  ]
+}

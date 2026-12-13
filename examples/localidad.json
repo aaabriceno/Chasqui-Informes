@@ -1,0 +1,30 @@
+{
+  "nombre": "localidad",
+  "fuente": "localidad.cpp",
+  "flags": ["-O2", "-std=c++17"],
+  "repeticiones": 5,
+  "calentamiento": 1,
+  "unidad": "ms",
+  "experimentos": [
+    {
+      "nombre": "espacial",
+      "parametros": { "n": [100, 250, 500, 1000, 2000, 4000] },
+      "variantes": {
+        "filas": { "args": ["filas", "{n}"] },
+        "columnas": { "args": ["columnas", "{n}"] }
+      },
+      "referencia": "filas",
+      "metricas": { "relacion": "t/t_base" }
+    },
+    {
+      "nombre": "temporal",
+      "parametros": { "n": [1000, 2000, 4000] },
+      "variantes": {
+        "juntos": { "args": ["juntos", "{n}"] },
+        "separados": { "args": ["separados", "{n}"] }
+      },
+      "referencia": "juntos",
+      "metricas": { "relacion": "t/t_base" }
+    }
+  ]
+}

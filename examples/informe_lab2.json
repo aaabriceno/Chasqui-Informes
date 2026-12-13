@@ -1,0 +1,68 @@
+{
+  "plantilla": "plantillas/paralela.json",
+  "portada": {
+    "laboratorio": "Laboratorio 2",
+    "titulo": "¿La memoria importa?",
+    "integrantes": ["Integrante 1", "Integrante 2"],
+    "docente": "Nombre del docente",
+    "semestre": "2026-2",
+    "fecha": "auto"
+  },
+  "contenido": {
+    "introduccion": [
+      "Se comparan distintos patrones de acceso a una matriz de N × N para observar el efecto de la localidad de memoria."
+    ],
+    "desarrollo": [
+      "Se implementaron cuatro recorridos:\n- Por filas y por columnas (localidad espacial).\n- Tres accesos seguidos y tres pasadas separadas sobre la columna 0 (localidad temporal)."
+    ],
+    "codigo": [
+      { "tipo": "codigo", "archivo": "localidad.cpp" }
+    ],
+    "resultados": [
+      { "tipo": "subtitulo", "texto": "Localidad espacial" },
+      {
+        "tipo": "tabla_csv",
+        "archivo": "resultados/localidad/espacial.csv",
+        "titulo": "Recorrido por filas y por columnas",
+        "clave": "n",
+        "columnas": [
+          { "de": "n", "titulo": "N" },
+          { "de": "t_mediana_ms", "titulo": "Filas (ms)", "donde": { "variante": "filas" } },
+          { "de": "t_mediana_ms", "titulo": "Columnas (ms)", "donde": { "variante": "columnas" } },
+          { "de": "relacion", "titulo": "Relación", "donde": { "variante": "columnas" } }
+        ]
+      },
+      {
+        "tipo": "grafica",
+        "archivo": "resultados/localidad/espacial.csv",
+        "titulo": "Tiempo en función del tamaño de la matriz",
+        "x": "n",
+        "y": "t_mediana_ms",
+        "series": "variante",
+        "ejex": "N",
+        "ejey": "Tiempo (ms)"
+      },
+      { "tipo": "subtitulo", "texto": "Localidad temporal" },
+      {
+        "tipo": "tabla_csv",
+        "archivo": "resultados/localidad/temporal.csv",
+        "titulo": "Accesos juntos y separados",
+        "clave": "n",
+        "columnas": [
+          { "de": "n", "titulo": "N" },
+          { "de": "t_mediana_ms", "titulo": "Juntos (ms)", "donde": { "variante": "juntos" } },
+          { "de": "t_mediana_ms", "titulo": "Separados (ms)", "donde": { "variante": "separados" } }
+        ]
+      }
+    ],
+    "preguntas": [
+      {
+        "tipo": "preguntas",
+        "lista": [
+          { "pregunta": "¿Cuál de los dos recorridos aprovecha mejor la localidad espacial?", "respuesta": "" },
+          { "pregunta": "¿Qué diferencia existe entre localidad espacial y localidad temporal?", "respuesta": "" }
+        ]
+      }
+    ]
+  }
+}
