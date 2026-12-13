@@ -22,6 +22,7 @@ std::string csv_numero(double valor);
     Acumula filas y comprueba que todas tengan el mismo número de columnas.
     Lanza std::invalid_argument si la cabecera está vacía o si una fila no coincide.
 */
+
 class CsvWriter {
 public:
     explicit CsvWriter(const std::vector<std::string>& cabecera);
