@@ -54,6 +54,8 @@ comandos de `cmake` sin `-G`.
 
 Interfaz gráfica: `chasqui-gui` (o `chasqui-gui proyecto.json`). Guía en cuatro pasos: programa,
 pruebas, resultados e informe; «Probar con un ejemplo» recorre todos con un programa ya hecho.
+En «Pruebas» puedes agregar versiones (CPU y GPU, filas y columnas, secuencial y paralelo...) para
+compararlas; el paso 1 recuerda los proyectos recientes y puede abrir una carpeta.
 En «Resultados» cada experimento muestra su tabla y su gráfica (speedup, tiempo u otra
 métrica contra un parámetro), que se puede guardar como imagen.
 

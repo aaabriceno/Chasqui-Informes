@@ -27,6 +27,7 @@ class QSpinBox;
 class QStackedWidget;
 class QTableWidget;
 class QTabWidget;
+class QGroupBox;
 
 class Ventana : public QMainWindow {
 public:
@@ -38,6 +39,8 @@ public:
     bool ocupado() const { return ocupado_; }
     // Carga un proyecto .json: se ejecuta tal cual (admite variantes y varios experimentos).
     bool abrirProyecto(const QString& archivo);
+    // Busca proyectos .json dentro de `carpeta`: abre el único que haya, o pregunta cuál.
+    bool abrirCarpeta(const QString& carpeta);
     // Copia el programa de ejemplo a `carpeta` (sin pisar uno modificado) y rellena el formulario.
     bool cargarEjemplo(const QString& carpeta);
     void irAPaso(int paso);
@@ -55,6 +58,11 @@ private:
     std::string proyectoDelFormulario() const;      // JSON
     chasqui::Proyecto proyectoActual(std::filesystem::path& carpeta) const;
     void actualizarEscala();
+    void actualizarReferencia();
+    void recordarProyecto(const std::filesystem::path& archivo);
+    void refrescarRecientes();
+    void agregarVariantes(const QStringList& nombres);
+    void elegirProgramaDeVariante();
     void actualizarPlan();                          // vista previa de lo que se va a ejecutar
     void elegirFuente();
     void guardarProyecto();
@@ -93,6 +101,11 @@ private:
     QLineEdit* flags_ = nullptr;
     QTableWidget* parametros_ = nullptr;
     QTableWidget* metricas_ = nullptr;
+    QTableWidget* variantes_ = nullptr;
+    QGroupBox* cajaRecientes_ = nullptr;
+    QListWidget* recientes_ = nullptr;
+    QComboBox* referencia_ = nullptr;
+    bool referenciaElegida_ = false;
     QSpinBox* repeticiones_ = nullptr;
     QSpinBox* calentamiento_ = nullptr;
     QSpinBox* timeout_ = nullptr;

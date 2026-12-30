@@ -207,6 +207,21 @@ int main(int argc, char** argv) {
                        "variantes":{"uno":{"args":["{n}","1"]},"dos":{"args":["{n}","2"]}},"referencia":"uno"})";
         }
         CHECK(v.abrirProyecto(dir.filePath("var.json")));
+        {   // Recientes: el proyecto abierto queda primero y se puede reabrir con un clic.
+            CHECK(QSettings().value("recientes").toStringList().value(0).endsWith("var.json"));
+            auto* listaRecientes = hijo<QListWidget>(v, "recientes");
+            CHECK(listaRecientes->count() >= 1 && listaRecientes->item(0)->text().startsWith("var.json"));
+            QTemporaryDir vacia, unica;
+            CHECK(!v.abrirCarpeta(vacia.path()) && dialogos.last().contains("no hay proyectos"));
+            QFile::copy(dir.filePath("var.json"), unica.filePath("p.json"));
+            { std::ofstream(unica.filePath("notas.json").toStdString()) << "{}"; }   // JSON que no es un proyecto
+            CHECK(v.abrirCarpeta(unica.path()));
+            CHECK(QSettings().value("recientes").toStringList().value(0).endsWith("p.json"));
+            CHECK(QSettings().value("recientes").toStringList().size() == 2);
+            hijo<QPushButton>(v, "olvidarRecientes")->click();
+            CHECK(QSettings().value("recientes").toStringList().isEmpty() && listaRecientes->count() == 0);
+        }
+        CHECK(v.abrirProyecto(dir.filePath("var.json")));
         hijo<QPushButton>(v, "ejecutar")->click();
         esperar(v);
         CHECK(resultados->count() == 2);
@@ -262,6 +277,39 @@ int main(int argc, char** argv) {
             panel->resize(900, 560);
             panel->grab().save(capturas + "/grafica.png", "PNG");
         }
+
+        // Versiones: la secuencial no recibe "hilos"; el speedup de la paralela es contra ella.
+        v.irAPaso(Ventana::PasoPruebas);
+        hijo<QPushButton>(v, "atajoCpuGpu")->click();
+        auto* variantes = hijo<QTableWidget>(v, "variantes");
+        CHECK(variantes->rowCount() == 2 && variantes->item(0, 0)->text() == "cpu");
+        hijo<QPushButton>(v, "atajoCpuGpu")->click();
+        CHECK(variantes->rowCount() == 2);   // el atajo no repite
+        variantes->item(0, 0)->setText("secuencial");
+        variantes->item(1, 0)->setText("paralela");
+        variantes->setItem(0, 3, new QTableWidgetItem("{pasos} 1"));
+        variantes->setItem(0, 4, new QTableWidgetItem("hilos"));
+        auto* referencia = hijo<QComboBox>(v, "referencia");
+        CHECK(referencia->currentText() == "secuencial");   // la primera queda de referencia
+        CHECK(hijo<QLabel>(v, "plan")->text().contains("10 combinaciones"));   // 2 + 8
+        captura(Ventana::PasoPruebas, "paso2_versiones");
+        hijo<QPushButton>(v, "ejecutar")->click();
+        esperar(v);
+        CHECK(dialogos.last().contains("10 combinaciones"));
+        tabla = resultados->widget(resultados->count() - 1)->findChild<QTableWidget*>();
+        CHECK(tabla && tabla->rowCount() == 10);
+        bool hayVariante = false;
+        for (int j = 0; tabla && j < tabla->columnCount(); ++j) {
+            if (tabla->horizontalHeaderItem(j)->text() != "variante") continue;
+            hayVariante = true;
+            for (int i = 0; i < tabla->rowCount(); ++i) {
+                const QString nombre = tabla->item(i, j)->text();
+                CHECK(nombre == "secuencial" || nombre == "paralela");
+            }
+        }
+        CHECK(hayVariante);
+        grafica = static_cast<Grafica*>(resultados->widget(resultados->count() - 1)->findChild<QWidget*>("grafica"));
+        CHECK(grafica && grafica->cantidadSeries() >= 2);
     } else {
         std::puts("(sin g++: se omite la ejecución)");
     }

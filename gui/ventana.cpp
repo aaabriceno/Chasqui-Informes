@@ -22,6 +22,7 @@
 #include <QGroupBox>
 #include <QAbstractItemModel>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -397,7 +398,32 @@ QWidget* Ventana::crearPasoPrograma() {
                             "ejemplo", true);
     auto* elegir = tarjeta("Elegir mi programa\nUn archivo .c, .cpp o .cu", "elegir");
     auto* abrir = tarjeta("Abrir un proyecto guardado\nUn archivo .json creado antes", "abrirProyecto");
-    for (auto* b : {ejemplo, elegir, abrir}) v->addWidget(b);
+    auto* carpeta = tarjeta("Abrir una carpeta\nBusca proyectos guardados dentro de ella", "abrirCarpeta");
+    for (auto* b : {ejemplo, elegir, abrir, carpeta}) v->addWidget(b);
+
+    cajaRecientes_ = new QGroupBox("Proyectos recientes");
+    auto* vr = new QVBoxLayout(cajaRecientes_);
+    recientes_ = new QListWidget;
+    recientes_->setObjectName("recientes");
+    recientes_->setMaximumHeight(150);
+    vr->addWidget(recientes_);
+    auto* olvidar = boton("Borrar la lista", "olvidarRecientes");
+    auto* filaOlvidar = new QHBoxLayout;
+    filaOlvidar->addWidget(olvidar);
+    filaOlvidar->addStretch();
+    vr->addLayout(filaOlvidar);
+    v->addWidget(cajaRecientes_);
+    connect(recientes_, &QListWidget::itemClicked, this,
+            [this](QListWidgetItem* item) { abrirProyecto(item->data(Qt::UserRole).toString()); });
+    connect(olvidar, &QPushButton::clicked, this, [this] {
+        QSettings().remove("recientes");
+        refrescarRecientes();
+    });
+    connect(carpeta, &QPushButton::clicked, this, [this] {
+        const QString c = QFileDialog::getExistingDirectory(this, "Abrir carpeta");
+        if (!c.isEmpty()) abrirCarpeta(c);
+    });
+    refrescarRecientes();
 
     auto* caja = new QGroupBox("Programa elegido");
     auto* vc = new QVBoxLayout(caja);
@@ -462,6 +488,36 @@ QWidget* Ventana::crearPasoPruebas() {
                                 "parametros", "+  Agregar variable"));
     vf->addWidget(variables);
 
+    auto* versiones = new QGroupBox("Comparar versiones (opcional)");
+    auto* vver = new QVBoxLayout(versiones);
+    vver->addWidget(etiqueta(
+        "Úsalo para comparar formas de resolver lo mismo: CPU y GPU, recorrer por filas o por columnas, "
+        "secuencial y paralelo. Cada versión usa el programa del paso 1 y las opciones de arriba, salvo lo que "
+        "completes en su fila. En «No usa» pon las variables que esa versión no recibe (p. ej. hilos, en la secuencial).",
+        "nota"));
+    vver->addWidget(tablaEditable(variantes_, {"Nombre", "Programa", "Flags", "Argumentos", "No usa"},
+                                  "variantes", "+  Agregar versión"));
+    for (auto [col, ancho] : {std::pair{0, 130}, {1, 230}, {2, 130}, {3, 150}})
+        variantes_->setColumnWidth(col, ancho);
+    variantes_->setMinimumHeight(110);
+    variantes_->horizontalHeaderItem(1)->setToolTip("Otro programa para esta versión (vacío: el del paso 1)");
+    variantes_->horizontalHeaderItem(2)->setToolTip("Flags de compilación propios (vacío: los de arriba)");
+    variantes_->horizontalHeaderItem(3)->setToolTip("Argumentos propios (vacío: las variables en orden)");
+    variantes_->horizontalHeaderItem(4)->setToolTip("Variables que esta versión no recibe, separadas por comas");
+    auto* atajos = new QHBoxLayout;
+    auto* cpuGpu = boton("+  CPU y GPU", "atajoCpuGpu");
+    auto* filasColumnas = boton("+  Filas y columnas", "atajoFilasColumnas");
+    auto* programaPropio = boton("Elegir programa de la fila...", "programaVariante");
+    atajos->addWidget(cpuGpu);
+    atajos->addWidget(filasColumnas);
+    atajos->addWidget(programaPropio);
+    atajos->addStretch();
+    vver->addLayout(atajos);
+    vf->addWidget(versiones);
+    connect(cpuGpu, &QPushButton::clicked, this, [this] { agregarVariantes({"cpu", "gpu"}); });
+    connect(filasColumnas, &QPushButton::clicked, this, [this] { agregarVariantes({"filas", "columnas"}); });
+    connect(programaPropio, &QPushButton::clicked, this, [this] { elegirProgramaDeVariante(); });
+
     auto* medir = new QGroupBox("Cómo medir");
     auto* fm = new QFormLayout(medir);
     escala_ = new QComboBox;
@@ -471,6 +527,13 @@ QWidget* Ventana::crearPasoPruebas() {
     filaEscala->addWidget(escala_);
     filaEscala->addWidget(etiqueta("Elige la de hilos o procesos para saber cuántas veces más rápido va.", "nota"), 1);
     fm->addRow("Calcular speedup según", filaEscala);
+    referencia_ = new QComboBox;
+    referencia_->setObjectName("referencia");
+    referencia_->setMinimumWidth(230);
+    auto* filaReferencia = new QHBoxLayout;
+    filaReferencia->addWidget(referencia_);
+    filaReferencia->addWidget(etiqueta("Solo si agregaste versiones: la más lenta o la de partida.", "nota"), 1);
+    fm->addRow("Speedup respecto a", filaReferencia);
     repeticiones_ = new QSpinBox;
     repeticiones_->setObjectName("repeticiones");
     repeticiones_->setRange(1, 100000);
@@ -599,7 +662,18 @@ QWidget* Ventana::crearPasoResultados() {
     connect(metricas_, &QTableWidget::cellChanged, this, plan);
     connect(escala_, &QComboBox::currentIndexChanged, this, plan);
     connect(escala_, &QComboBox::activated, this, [this] { escalaElegida_ = true; });
+    connect(variantes_, &QTableWidget::cellChanged, this, [this] {
+        actualizarReferencia();
+        actualizarPlan();
+    });
+    connect(variantes_->model(), &QAbstractItemModel::rowsRemoved, this, [this] {
+        actualizarReferencia();
+        actualizarPlan();
+    });
+    connect(referencia_, &QComboBox::currentIndexChanged, this, plan);
+    connect(referencia_, &QComboBox::activated, this, [this] { referenciaElegida_ = true; });
     actualizarEscala();
+    actualizarReferencia();
     return pagina;
 }
 
@@ -824,6 +898,47 @@ void Ventana::actualizarEscala() {
     escala_->setCurrentIndex(std::max(elegido, 0));
 }
 
+void Ventana::actualizarReferencia() {
+    const QString actual = referencia_->currentData().toString();
+    const QSignalBlocker sinSenales(referencia_);
+    referencia_->clear();
+    referencia_->addItem("La misma versión con el valor base", QString());
+    for (int i = 0; i < variantes_->rowCount(); ++i) {
+        const QString n = celda(variantes_, i, 0);
+        if (!n.isEmpty()) referencia_->addItem(n, n);
+    }
+    int elegido = referencia_->findData(actual);
+    // Al agregar versiones, la primera queda de referencia salvo que la persona elija otra cosa.
+    if (!referenciaElegida_ && referencia_->count() > 1) elegido = 1;
+    referencia_->setCurrentIndex(std::max(elegido, 0));
+    referencia_->setEnabled(referencia_->count() > 1);
+}
+
+void Ventana::agregarVariantes(const QStringList& nombres) {
+    for (const QString& n : nombres) {
+        bool existe = false;
+        for (int i = 0; i < variantes_->rowCount(); ++i) existe = existe || celda(variantes_, i, 0) == n;
+        if (existe) continue;
+        const int i = variantes_->rowCount();
+        variantes_->insertRow(i);
+        variantes_->setItem(i, 0, new QTableWidgetItem(n));
+    }
+    actualizarReferencia();
+    actualizarPlan();
+}
+
+void Ventana::elegirProgramaDeVariante() {
+    const int fila = variantes_->currentRow();
+    if (fila < 0) {
+        error("Primero elige la fila de la versión en la tabla.");
+        return;
+    }
+    const QString a = QFileDialog::getOpenFileName(this, "Programa de la versión", {}, "Código (*.c *.cpp *.cc *.cxx *.cu)");
+    if (a.isEmpty()) return;
+    if (!variantes_->item(fila, 1)) variantes_->setItem(fila, 1, new QTableWidgetItem);
+    variantes_->item(fila, 1)->setText(a);
+}
+
 void Ventana::actualizarPlan() {
     if (!plan_ || !planEjecutar_) return;
     QString texto;
@@ -892,6 +1007,45 @@ std::string Ventana::proyectoDelFormulario() const {
     } else {
         j["args"] = trocear(args_->text());
     }
+
+    // Versiones: lo que se deja en blanco se hereda de arriba.
+    json versiones = json::object();
+    const fs::path carpetaFuente = fs::absolute(fuente).parent_path();
+    for (int i = 0; i < variantes_->rowCount(); ++i) {
+        const std::string nombre = celda(variantes_, i, 0).toStdString();
+        const QString programa = celda(variantes_, i, 1), flags = celda(variantes_, i, 2),
+                      args = celda(variantes_, i, 3), omite = celda(variantes_, i, 4);
+        if (nombre.empty() && programa.isEmpty() && flags.isEmpty() && args.isEmpty() && omite.isEmpty()) continue;
+        if (nombre.empty()) throw std::invalid_argument("hay una versión sin nombre");
+        if (versiones.contains(nombre)) throw std::invalid_argument("versión repetida: " + nombre);
+        json v = json::object();
+        bool otroLenguaje = false;
+        if (!programa.isEmpty()) {
+            const fs::path propio = fs::absolute(aRuta(programa));
+            v["fuente"] = fs::equivalent(propio.parent_path(), carpetaFuente) ? utf8(propio.filename()) : utf8(propio);
+            otroLenguaje = propio.extension() != fuente.extension();
+        }
+        if (!flags.isEmpty()) v["flags"] = trocear(flags);
+        else if (otroLenguaje) v["flags"] = json::array();   // otro compilador: sus flags por defecto
+        json omitidas = json::array();
+        for (const QString& o : omite.split(separador, Qt::SkipEmptyParts)) omitidas.push_back(o.toStdString());
+        if (!omitidas.empty()) v["omite"] = omitidas;
+        if (!args.isEmpty()) {
+            v["args"] = trocear(args);
+        } else if (!omitidas.empty() && args_->text().trimmed().isEmpty()) {
+            json propios = json::array();   // los automáticos, sin lo que esta versión no usa
+            for (auto it = parametros.begin(); it != parametros.end(); ++it)
+                if (std::find(omitidas.begin(), omitidas.end(), it.key()) == omitidas.end())
+                    propios.push_back("{" + it.key() + "}");
+            v["args"] = propios;
+        }
+        versiones[nombre] = v;
+    }
+    if (!versiones.empty()) {
+        j["variantes"] = versiones;
+        const std::string ref = referencia_->currentData().toString().toStdString();
+        if (!ref.empty() && versiones.contains(ref)) j["referencia"] = ref;
+    }
     j["repeticiones"] = repeticiones_->value();
     j["calentamiento"] = calentamiento_->value();
     j["timeout_s"] = timeout_->value();
@@ -943,7 +1097,9 @@ bool Ventana::cargarEjemplo(const QString& carpeta) {
 
         parametros_->setRowCount(0);
         metricas_->setRowCount(0);
+        variantes_->setRowCount(0);
         escalaElegida_ = false;
+        referenciaElegida_ = false;
         auto variable = [&](const QString& nombre, const QString& valores) {
             const int i = parametros_->rowCount();
             parametros_->insertRow(i);
@@ -977,6 +1133,68 @@ bool Ventana::cargarEjemplo(const QString& carpeta) {
     }
 }
 
+void Ventana::recordarProyecto(const fs::path& archivo) {
+    QSettings ajustes;
+    const QString ruta = aTexto(fs::absolute(archivo));
+    QStringList lista = ajustes.value("recientes").toStringList();
+    lista.removeAll(ruta);
+    lista.prepend(ruta);
+    while (lista.size() > 8) lista.removeLast();
+    ajustes.setValue("recientes", lista);
+    refrescarRecientes();
+}
+
+void Ventana::refrescarRecientes() {
+    if (!recientes_) return;
+    QSettings ajustes;
+    QStringList vigentes;
+    recientes_->clear();
+    for (const QString& ruta : ajustes.value("recientes").toStringList()) {
+        std::error_code ec;
+        if (!fs::is_regular_file(aRuta(ruta), ec)) continue;   // el archivo ya no existe
+        vigentes << ruta;
+        const fs::path r = aRuta(ruta);
+        auto* item = new QListWidgetItem(aTexto(r.filename()) + "    —    " + aTexto(r.parent_path()), recientes_);
+        item->setData(Qt::UserRole, ruta);
+        item->setToolTip(ruta);
+    }
+    ajustes.setValue("recientes", vigentes);
+    cajaRecientes_->setVisible(!vigentes.isEmpty());
+}
+
+bool Ventana::abrirCarpeta(const QString& carpeta) {
+    std::error_code ec;
+    QStringList validos;
+    for (const auto& e : fs::directory_iterator(aRuta(carpeta), ec)) {
+        if (!e.is_regular_file() || e.path().extension() != ".json") continue;
+        if (e.file_size() > kMaxTamanoProyecto) continue;
+        try {
+            cargar_proyecto(e.path());   // solo cuentan los archivos que son proyectos de verdad
+            validos << aTexto(e.path());
+        } catch (const std::exception&) {
+        }
+    }
+    if (ec) {
+        error("No se pudo leer la carpeta " + carpeta);
+        return false;
+    }
+    validos.sort();
+    if (validos.isEmpty()) {
+        error("En esa carpeta no hay proyectos de Chasqui (archivos .json).");
+        return false;
+    }
+    QString elegido = validos.front();
+    if (validos.size() > 1) {
+        QStringList nombres;
+        for (const QString& v : validos) nombres << aTexto(aRuta(v).filename());
+        bool ok = false;
+        const QString nombre = QInputDialog::getItem(this, "Abrir carpeta", "Proyecto a abrir:", nombres, 0, false, &ok);
+        if (!ok) return false;
+        elegido = validos.at(nombres.indexOf(nombre));
+    }
+    return abrirProyecto(elegido);
+}
+
 bool Ventana::abrirProyecto(const QString& archivo) {
     try {
         const fs::path ruta = fs::absolute(aRuta(archivo));
@@ -992,6 +1210,7 @@ bool Ventana::abrirProyecto(const QString& archivo) {
         origen_->setText("Proyecto abierto: " + aTexto(ruta));
         const fs::path informe = ruta.parent_path() / (p.nombre + ".informe_gui.json");
         if (fs::exists(informe)) restaurarInforme(informe);
+        recordarProyecto(ruta);
         irAPaso(PasoResultados);
         actualizarPlan();
         return true;
@@ -1024,6 +1243,7 @@ void Ventana::guardarProyecto() {
         if (!fs::equivalent(aRuta(a).parent_path(), carpeta))
             throw std::invalid_argument("guarde el proyecto en la misma carpeta que el programa");
         escribirTodo(aRuta(a), texto);
+        recordarProyecto(aRuta(a));
         registrar("Proyecto guardado en " + a);
     } catch (const std::exception& e) {
         error(q(e.what()));
