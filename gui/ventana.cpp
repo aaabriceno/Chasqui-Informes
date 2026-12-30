@@ -1,5 +1,7 @@
 #include "ventana.hpp"
 
+#include "grafica.hpp"
+
 #include "chasqui/compiler.hpp"
 #include "chasqui/csv.hpp"
 #include "chasqui/expr.hpp"
@@ -1152,18 +1154,18 @@ void Ventana::mostrarResultados(const fs::path& csv, const std::string& nombre) 
                                     c.rfind("t_min_", 0) == 0 || c.rfind("t_max_", 0) == 0 || c == "fuente_tiempo" ||
                                     (c == "error" && !conDatos);
             tabla->setColumnHidden(col, secundaria);
-            QString titulo = q(c);
-            if (c.rfind("t_mediana_", 0) == 0) titulo = "Tiempo (" + q(c.substr(10)) + ")";
-            else if (c == "speedup") titulo = "Speedup";
-            else if (c == "eficiencia") titulo = "Eficiencia";
-            tabla->horizontalHeaderItem(col)->setText(titulo);
+            tabla->horizontalHeaderItem(col)->setText(titulo_columna(c));
         }
         tabla->setEditTriggers(QAbstractItemView::NoEditTriggers);
         tabla->setAlternatingRowColors(true);
         tabla->verticalHeader()->setVisible(false);
         tabla->resizeColumnsToContents();
-        resultados_->addTab(tabla, q(nombre));
-        resultados_->setCurrentWidget(tabla);
+        // Cada experimento: la tabla y, si hay qué dibujar, su gráfica.
+        auto* contenido = new QTabWidget;
+        contenido->addTab(tabla, "Tabla");
+        if (QWidget* grafica = crear_vista_grafica(t)) contenido->addTab(grafica, "Gráfica");
+        resultados_->addTab(contenido, q(nombre));
+        resultados_->setCurrentWidget(contenido);
         // Con el estilo de Windows 11, Qt deja la barra más estrecha que sus pestañas y recorta
         // el último nombre: se le exige el ancho que necesita.
         QTabBar* barra = resultados_->tabBar();

@@ -8,8 +8,9 @@ propias, y genera un informe A4 en LaTeX con portada, tablas, gráficas, código
 
 Tiene interfaz gráfica (Qt) y línea de órdenes. No usa IA ni envía tus datos a ningún servicio.
 
-> Estado: en desarrollo. Probado en Windows 11 con MSYS2. **El código para Linux está escrito
-> pero todavía no se ha compilado ni probado**; CUDA (`.cu`) tampoco se ha probado en una GPU.
+> Estado: en desarrollo. Probado en Windows 11 con MSYS2. En Ubuntu 24.04 se compilaron la
+> línea de órdenes y las pruebas del núcleo y se midió un barrido real; la interfaz gráfica en
+> Linux la comprueba la integración continua de GitHub. CUDA (`.cu`) y MPI no se han probado.
 
 ## Instalar en Windows
 
@@ -46,13 +47,15 @@ bash tools/empaquetar_windows.sh      # carpeta build/dist, se abre con doble cl
 Para generar el instalador, con [Inno Setup 6](https://jrsoftware.org/isinfo.php) y después del
 paso anterior: `ISCC.exe tools\instalador.iss` (queda en `build/instalador`).
 
-Linux (sin probar): instala CMake, g++ y el paquete de desarrollo de Qt 6, y usa los mismos
+Linux: instala CMake, g++ y el paquete de desarrollo de Qt 6, y usa los mismos
 comandos de `cmake` sin `-G`.
 
 ## Uso
 
 Interfaz gráfica: `chasqui-gui` (o `chasqui-gui proyecto.json`). Guía en cuatro pasos: programa,
 pruebas, resultados e informe; «Probar con un ejemplo» recorre todos con un programa ya hecho.
+En «Resultados» cada experimento muestra su tabla y su gráfica (speedup, tiempo u otra
+métrica contra un parámetro), que se puede guardar como imagen.
 
 Línea de órdenes:
 

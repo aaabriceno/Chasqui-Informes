@@ -1,11 +1,13 @@
 // Prueba de la interfaz: rellena el formulario como lo haría una persona, ejecuta un barrido
 // y genera el informe. Con CHASQUI_CAPTURAS=<carpeta> guarda imágenes de cada pestaña.
 #include "ventana.hpp"
+#include "grafica.hpp"
 
 #include "chasqui/compiler.hpp"
 
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QElapsedTimer>
 #include <QLabel>
 #include <QLineEdit>
@@ -86,6 +88,20 @@ int main(int argc, char** argv) {
     });
     responder.start(50);
 
+    // Funciones de la gráfica que no necesitan ventana.
+    CHECK(etiqueta_numero(1000000) == "1M" && etiqueta_numero(40000000) == "40M");
+    CHECK(etiqueta_numero(100000) == "100k" && etiqueta_numero(2048) == "2048" && etiqueta_numero(0.25) == "0.25");
+    CHECK(titulo_columna("t_mediana_ms") == "Tiempo (ms)" && titulo_columna("gflops") == "gflops");
+    {
+        const auto t = chasqui::leer_csv("variante,n,hilos,t_mediana_ms,speedup,error\n"
+                                         "a,10,2,5,2,\n" "a,10,1,10,1,\n" "b,10,1,8,1,\n" "b,10,2,,,fallo\n");
+        const auto series = series_de_tabla(t, "hilos", "speedup");
+        CHECK(series.size() == 2);                                    // a y b (n = 10 va en el nombre)
+        CHECK(series.size() == 2 && series[0].puntos.size() == 2 && series[1].puntos.size() == 1);
+        CHECK(series.size() == 2 && series[0].puntos[0].x() == 1 && series[0].puntos[1].x() == 2);   // ordenado por x
+        CHECK(series_de_tabla(t, "no_existe", "speedup").empty());
+    }
+
     Ventana v;
     auto captura = [&](int pestana, const char* nombre) {
         if (capturas.isEmpty()) return;
@@ -143,7 +159,7 @@ int main(int argc, char** argv) {
         CHECK(dialogos.last().contains("compilar") && dialogos.last().contains("6 combinaciones"));
         auto* resultados = hijo<QTabWidget>(v, "resultados");
         CHECK(resultados->count() == 2);
-        auto* tabla = qobject_cast<QTableWidget*>(resultados->widget(1));
+        auto* tabla = resultados->widget(1)->findChild<QTableWidget*>();
         CHECK(tabla && tabla->rowCount() == 6);
         CHECK(QFile::exists(dir.filePath("resultados/suma.csv")));
         captura(Ventana::PasoResultados, "paso3");
@@ -194,7 +210,7 @@ int main(int argc, char** argv) {
         hijo<QPushButton>(v, "ejecutar")->click();
         esperar(v);
         CHECK(resultados->count() == 2);
-        tabla = qobject_cast<QTableWidget*>(resultados->widget(1));
+        tabla = resultados->widget(1)->findChild<QTableWidget*>();
         CHECK(tabla && tabla->rowCount() == 4);
         CHECK(!v.abrirProyecto(dir.filePath("no_existe.json")) && dialogos.last().contains("no se pudo leer"));
         if (!capturas.isEmpty()) {
@@ -214,7 +230,7 @@ int main(int argc, char** argv) {
         hijo<QPushButton>(v, "ejecutar")->click();
         esperar(v);
         CHECK(dialogos.last().contains("8 combinaciones"));
-        tabla = qobject_cast<QTableWidget*>(resultados->widget(resultados->count() - 1));
+        tabla = resultados->widget(resultados->count() - 1)->findChild<QTableWidget*>();
         CHECK(tabla && tabla->rowCount() == 8);
         QStringList columnas;
         for (int i = 0; tabla && i < tabla->columnCount(); ++i)
@@ -231,6 +247,21 @@ int main(int argc, char** argv) {
         }
         CHECK(!columnas.contains("fuente_tiempo") && !columnas.contains("error"));
         captura(Ventana::PasoResultados, "paso3_ejemplo");
+
+        // La gráfica: speedup contra hilos, una serie por cada cantidad de pasos.
+        auto* grafica = static_cast<Grafica*>(resultados->widget(resultados->count() - 1)->findChild<QWidget*>("grafica"));
+        CHECK(grafica && grafica->cantidadSeries() == 2);
+        auto* comboY = resultados->widget(resultados->count() - 1)->findChild<QComboBox*>("graficaY");
+        auto* comboX = resultados->widget(resultados->count() - 1)->findChild<QComboBox*>("graficaX");
+        CHECK(comboY && comboY->currentText() == "Speedup" && comboX && comboX->currentText() == "hilos");
+        if (comboX) comboX->setCurrentIndex(comboX->findText("pasos"));
+        CHECK(grafica && grafica->cantidadSeries() == 4);   // una por cada cantidad de hilos
+        if (comboX) comboX->setCurrentIndex(comboX->findText("hilos"));
+        if (!capturas.isEmpty() && grafica) {
+            QWidget* panel = grafica->parentWidget();
+            panel->resize(900, 560);
+            panel->grab().save(capturas + "/grafica.png", "PNG");
+        }
     } else {
         std::puts("(sin g++: se omite la ejecución)");
     }

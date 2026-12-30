@@ -325,7 +325,8 @@ public:
         const TablaCsv& t = csv(archivo);
         avisar_fallidos(t, archivo);
         const std::size_t ix = columna(t, nx, archivo), iy = columna(t, ny, archivo);
-        const std::optional<std::size_t> is = ns.empty() ? std::nullopt : std::optional(columna(t, ns, archivo));
+        const bool hay_series = !ns.empty();
+        const std::size_t is = hay_series ? columna(t, ns, archivo) : 0;
 
         std::vector<std::pair<std::string, std::vector<std::pair<double, double>>>> series;
         std::size_t omitidos = 0;
@@ -334,7 +335,7 @@ public:
             auto x = a_numero(f[ix]), y = a_numero(f[iy]);
             if (!x || !y) { ++omitidos; continue; }
             // "n = 1024" se entiende; en la columna "variante" basta el nombre.
-            const std::string etiqueta = !is ? "" : ns == "variante" ? f[*is] : ns + " = " + f[*is];
+            const std::string etiqueta = !hay_series ? "" : ns == "variante" ? f[is] : ns + " = " + f[is];
             auto it = std::find_if(series.begin(), series.end(), [&](const auto& s) { return s.first == etiqueta; });
             if (it == series.end()) it = series.insert(series.end(), {etiqueta, {}});
             for (const auto& p : it->second)
@@ -360,7 +361,7 @@ public:
                 s += "(" + csv_numero(x) + "," + csv_numero(y) + ")";
             }
             s += "};\n";
-            if (is) s += "\\addlegendentry{" + texto_latex(etiqueta) + "}\n";
+            if (hay_series) s += "\\addlegendentry{" + texto_latex(etiqueta) + "}\n";
         }
         s += "\\end{axis}\n\\end{tikzpicture}\n";
         const std::string titulo = texto_de(b, "titulo");
